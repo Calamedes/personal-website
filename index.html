@@ -1,318 +1,105 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Scott Harper · Calamedes</title>
-  <meta name="description" content="Scott Harper — IT professional and writer. Known online as Calamedes.">
 
-  <!-- Security headers (supplemented by server-level headers at deploy time) -->
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500;1,6..72,600&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  />
+
+  <link rel="stylesheet" href="directions.css" />
+
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: #15110c; /* matches Codex default to prevent FOUC */
+    }
+  </style>
 </head>
 <body>
+  <div id="root"></div>
 
-  <!-- ===== NAV ===== -->
-  <header class="nav" id="nav">
-    <div class="nav__inner container">
-      <a href="#about" class="nav__logo">Scott Harper</a>
+  <script
+    src="https://unpkg.com/react@18.3.1/umd/react.development.js"
+    integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"
+    integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"
+    integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y"
+    crossorigin="anonymous"
+  ></script>
 
-      <nav class="nav__links" id="nav-links" role="navigation" aria-label="Main navigation">
-        <a href="#about" class="nav__link">About</a>
-        <a href="#skills" class="nav__link">Skills</a>
-        <a href="#experience" class="nav__link">Experience</a>
-        <a href="#writing" class="nav__link">Writing</a>
-        <a href="#projects" class="nav__link">Projects</a>
-        <a href="#contact" class="nav__link">Contact</a>
-      </nav>
+  <script src="content.js"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="page.jsx"></script>
 
-      <div class="nav__social">
-        <a href="https://www.linkedin.com/in/scott-harper-0/" class="nav__social-link" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>
-        <a href="https://github.com/Calamedes" class="nav__social-link" target="_blank" rel="noopener" aria-label="GitHub">gh</a>
-        <a href="https://medium.com/@mscottharper" class="nav__social-link" target="_blank" rel="noopener" aria-label="Medium">M</a>
-      </div>
+  <script type="text/babel">
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "mode": "codex",
+      "motif": "subtle",
+      "hero": "editorial"
+    }/*EDITMODE-END*/;
 
-      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-    </div>
-  </header>
+    function App() {
+      const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+      return (
+        <React.Fragment>
+          <Page
+            variant={t.mode}
+            motif={t.motif}
+            hero={t.hero}
+            onModeChange={(v) => setTweak("mode", v)}
+          />
+          <TweaksPanel title="Tweaks">
+            <TweakSection label="Mode" />
+            <TweakRadio
+              label="Aesthetic"
+              value={t.mode}
+              options={[
+                { value: "codex", label: "Codex" },
+                { value: "fieldnotes", label: "Field Notes" },
+              ]}
+              onChange={(v) => setTweak("mode", v)}
+            />
+            <TweakSection label="Calamedes presence" />
+            <TweakRadio
+              label="Gaming side"
+              value={t.motif}
+              options={[
+                { value: "off", label: "Off" },
+                { value: "subtle", label: "Subtle" },
+                { value: "overt", label: "Overt" },
+              ]}
+              onChange={(v) => setTweak("motif", v)}
+            />
+            <TweakSection label="Hero stance" />
+            <TweakRadio
+              label="Opening line"
+              value={t.hero}
+              options={[
+                { value: "editorial", label: "Editorial" },
+                { value: "manifesto", label: "Manifesto" },
+              ]}
+              onChange={(v) => setTweak("hero", v)}
+            />
+          </TweaksPanel>
+        </React.Fragment>
+      );
+    }
 
-  <!-- ===== ABOUT / HERO ===== -->
-  <section id="about" class="section section--hero">
-    <div class="container hero-grid">
-      <div class="hero__text">
-        <p class="hero__eyebrow">Hey, I'm</p>
-        <h1>Scott Harper</h1>
-        <p class="tagline">GRC Professional &amp; Writer &middot; <span class="handle">Calamedes</span></p>
-        <p class="hero__bio">I&rsquo;m Scott Harper &mdash; or Calamedes, depending on where you find me.</p>
-        <p class="hero__bio">By day I work in cybersecurity GRC, building and maintaining security governance from the inside. My background spans the full stack &mdash; from SOC operations and incident response to governance and compliance &mdash; which gives me a practitioner&rsquo;s understanding of the systems I&rsquo;m now helping to govern. I have worked across SOC2, ISO 27001, FedRAMP, and PCI DSS frameworks.</p>
-        <p class="hero__bio">By night I&rsquo;m an avid gamer &mdash; which turns out to be less of a contrast than it sounds. The part that doesn&rsquo;t fit neatly on a resume: I&rsquo;ve spent years thinking about security as a problem that gaming solved first. Games have always had to design for adversarial users &mdash; players who probe, exploit, and push systems in ways no rule set fully anticipated. As AI reshapes both the gaming industry and enterprise security, that problem is becoming central to both fields simultaneously. Good governance isn&rsquo;t the bureaucratic layer on top of that challenge &mdash; it&rsquo;s one of the few tools we have for navigating it responsibly.</p>
-        <p class="hero__bio">I write about that intersection here, as Calamedes. Precisely, I hope. Occasionally with humor.</p>
-        <div class="hero__cta">
-          <a href="#writing" class="btn btn--primary btn--large">Read My Writing</a>
-        </div>
-      </div>
-      <div class="hero__monogram" aria-hidden="true">
-        <span>SH</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SKILLS ===== -->
-  <section id="skills" class="section section--alt">
-    <div class="container">
-      <h2>Skills</h2>
-      <div class="skill-grid">
-        <span class="skill-chip">Risk Assessment &amp; Management</span>
-        <span class="skill-chip">Compliance Auditing</span>
-        <span class="skill-chip">Security Frameworks</span>
-        <span class="skill-chip">Policy &amp; Procedure Development</span>
-        <span class="skill-chip">Gap Analysis</span>
-        <span class="skill-chip">Incident Response</span>
-        <span class="skill-chip">Security Awareness &amp; Training</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== EXPERIENCE ===== -->
-  <section id="experience" class="section">
-    <div class="container">
-      <h2>Experience</h2>
-      <div class="timeline">
-
-        <div class="timeline-item">
-          <div class="timeline-item__dot"></div>
-          <div class="timeline-item__content">
-            <div class="timeline-item__header">
-              <h3 class="timeline-item__role">GRC Professional</h3>
-              <span class="timeline-item__period">Jul 2024 – Present</span>
-            </div>
-            <p class="timeline-item__company">Orca Security</p>
-            <ul class="timeline-item__desc">
-              <li>Own Orca&rsquo;s security compliance program across concurrent frameworks &mdash; SOC 2 Type II, ISO 27001/27017/27018/27701, PCI DSS v4.0.1, FedRAMP Moderate, and IRAP.</li>
-              <li>Upgraded the corporate risk register into a live risk management regime, leading mitigation with stakeholders from executives to engineering.</li>
-              <li>Built and maintain an extensive control evidence library and internal knowledgebase that powers automations from RFI fulfillment to internal queries.</li>
-              <li>Drive sales enablement through a self-built RFP/RFI library and direct customer assurance support.</li>
-              <li>Building GRC automation tooling &mdash; evidence collection pipelines, audit-ready dashboards, and workflow triggers &mdash; to reduce manual compliance overhead at scale.</li>
-              <li>Lead internal security awareness with annual training and continual phishing campaigns.</li>
-              <li>Act as the internal subject matter expert for information security, compliance, and risk management.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-item__dot"></div>
-          <div class="timeline-item__content">
-            <div class="timeline-item__header">
-              <h3 class="timeline-item__role">GRC Consultant / CISOaaS</h3>
-              <span class="timeline-item__period">Jan 2023 – Jul 2024</span>
-            </div>
-            <p class="timeline-item__company">HUB Security</p>
-            <ul class="timeline-item__desc">
-              <li>Acted as virtual CISO for Cloud and Fintech clients, successfully guiding organisations through SOC 2, ISO 27001/27701/27017/27018/27799, PCI DSS v3.2.1 &amp; v4, FedRAMP, and PIPEDA audits.</li>
-              <li>Defined cybersecurity policies and conducted risk assessments tailored to each client&rsquo;s environment.</li>
-              <li>Maintained framework kits aligned to evolving regulatory demands.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-item__dot"></div>
-          <div class="timeline-item__content">
-            <div class="timeline-item__header">
-              <h3 class="timeline-item__role">CyOps Analyst</h3>
-              <span class="timeline-item__period">Oct 2021 – Jan 2023</span>
-            </div>
-            <p class="timeline-item__company">Cynet Security</p>
-            <ul class="timeline-item__desc">
-              <li>Handled security cases end-to-end from alert triage through incident response.</li>
-              <li>Analysed Windows-based malware including maldocs, scripts, and ransomware.</li>
-              <li>Focused on endpoint protection while covering network and application security.</li>
-              <li>Trained incoming analysts on EDR operations.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-item__dot"></div>
-          <div class="timeline-item__content">
-            <div class="timeline-item__header">
-              <h3 class="timeline-item__role">IT Help Desk</h3>
-              <span class="timeline-item__period">Mar 2021 – May 2021</span>
-            </div>
-            <p class="timeline-item__company">wisdom-tech</p>
-            <p class="timeline-item__desc">Troubleshot system and network connectivity issues and handled hardware and software maintenance.</p>
-          </div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-item__dot"></div>
-          <div class="timeline-item__content">
-            <div class="timeline-item__header">
-              <h3 class="timeline-item__role">AML Officer (MLRO)</h3>
-              <span class="timeline-item__period">May 2017 – Dec 2019</span>
-            </div>
-            <p class="timeline-item__company">Braund Card Ltd</p>
-            <p class="timeline-item__desc">Primary contact for all AML and legal compliance matters. Designed and maintained the company&rsquo;s risk management regimes, wrote and implemented AML and ethics policies, and analysed the effectiveness of fraud and chargeback controls.</p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== WRITING ===== -->
-  <section id="writing" class="section section--alt">
-    <div class="container">
-      <div class="section__header">
-        <h2>Writing</h2>
-        <a href="https://medium.com/@mscottharper" class="section__cta-link" target="_blank" rel="noopener">View Medium Profile &rarr;</a>
-      </div>
-      <p class="section__intro">I write about technology, gaming, and the systems behind them. On Medium I publish as <strong class="handle">Calamedes</strong>.</p>
-
-      <div class="card-grid">
-
-       <article class="card">
-          <p class="card__meta">Medium &middot; May 18, 2026</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/three-druids-walk-into-a-bar-a64e60e0ca2e" target="_blank" rel="noopener">Three Druids Walk Into a Bar</a>
-          </h3>
-          <p class="card__excerpt">Why gaming security is a discipline in its own right &mdash; and no longer a niche topic. A GRC practitioner&rsquo;s case that the threat models behind MMORPGs and enterprise security are asking the same question, just in different languages. Part 1 of the Gaming Security series.</p>
-          <a href="https://medium.com/@mscottharper/three-druids-walk-into-a-bar-a64e60e0ca2e" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-        
-        <article class="card">
-          <p class="card__meta">Medium &middot; Jan 11, 2025</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/qubits-and-cats-my-notes-on-learning-quantum-computing-fe34c08ed2f6" target="_blank" rel="noopener">Qubits and Cats: My Notes on Learning Quantum Computing</a>
-          </h3>
-          <p class="card__excerpt">A GRC practitioner&rsquo;s field notes on quantum computing &mdash; written without a CS degree, a physics background, or any pretense of having it all figured out. Covers qubits, superposition, gates, and why the hardest problem isn&rsquo;t the math; it&rsquo;s keeping the chip cold enough to work.</p>
-          <a href="https://medium.com/@mscottharper/qubits-and-cats-my-notes-on-learning-quantum-computing-fe34c08ed2f6" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-
-        <article class="card">
-          <p class="card__meta">Medium &middot; Nov 18, 2024</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/the-case-for-limiting-dungeon-requests-in-world-of-warcraft-6f1dfe2b9a90" target="_blank" rel="noopener">The Case For Limiting Dungeon Requests in World of Warcraft</a>
-          </h3>
-          <p class="card__excerpt">WoW&rsquo;s Group Finder caps players at 5 simultaneous applications &mdash; a design choice meant to reduce spam that instead creates a quiet purgatory where leaders ghost applicants and nobody can move on. A breakdown of the system, its unintended consequences, and a proposal to fix it by making leaders pay a small cost for bad behavior.</p>
-          <a href="https://medium.com/@mscottharper/the-case-for-limiting-dungeon-requests-in-world-of-warcraft-6f1dfe2b9a90" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-
-        <article class="card">
-          <p class="card__meta">Medium &middot; Sep 17, 2024</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/private-servers-when-good-games-get-an-evil-twin-edf4de5e8861" target="_blank" rel="noopener">Private Servers: When Good Games Get an &ldquo;Evil Twin&rdquo;</a>
-          </h3>
-          <p class="card__excerpt">Private servers are piracy &mdash; but they&rsquo;re also a signal. When 279,000 players signed a petition for an illegal WoW server, Blizzard eventually listened and launched WoW Classic. Meanwhile, Guild Wars 2 has never had a meaningful private server scene, and the reasons why say everything about how to treat your players.</p>
-          <a href="https://medium.com/@mscottharper/private-servers-when-good-games-get-an-evil-twin-edf4de5e8861" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-
-        <article class="card">
-          <p class="card__meta">Medium &middot; Sep 13, 2024</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/ai-for-the-masses-76bf50aec1f6" target="_blank" rel="noopener">AI for the Masses</a>
-          </h3>
-          <p class="card__excerpt">Pandora&rsquo;s box is already open &mdash; so let&rsquo;s figure out how to use it responsibly. A security professional&rsquo;s plain-language take on AI: the privacy traps people walk into, the IP questions nobody has answered yet, and why the cybersecurity arms race just got steroids on both sides.</p>
-          <a href="https://medium.com/@mscottharper/ai-for-the-masses-76bf50aec1f6" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-
-        <article class="card">
-          <p class="card__meta">Medium &middot; Sep 13, 2022</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/the-story-of-in-game-advertising-478a1c3b78c0" target="_blank" rel="noopener">The Story of In-Game Advertising</a>
-          </h3>
-          <p class="card__excerpt">In-game ads aren&rsquo;t just immersion-breaking annoyances &mdash; they&rsquo;re small programs loaded onto your device without explicit consent. A look at the economics behind targeted in-game advertising, the adware and trojans hiding inside F2P monetization loops, and what players can actually do about it.</p>
-          <a href="https://medium.com/@mscottharper/the-story-of-in-game-advertising-478a1c3b78c0" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-
-        <article class="card">
-          <p class="card__meta">Medium &middot; Sep 5, 2022</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/breaking-down-genshin-impacts-ransomware-attack-e78eda3ce4d3" target="_blank" rel="noopener">Breaking Down Genshin Impact&rsquo;s Ransomware Attack</a>
-          </h3>
-          <p class="card__excerpt">A signed anti-cheat driver left on machines after Genshin Impact is uninstalled became the weapon of choice in a 2022 ransomware attack. The driver was used at the kernel level to kill antivirus services &mdash; turning a game&rsquo;s own cheat protection against the players it was meant to defend.</p>
-          <a href="https://medium.com/@mscottharper/breaking-down-genshin-impacts-ransomware-attack-e78eda3ce4d3" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-
-        <article class="card">
-          <p class="card__meta">Medium &middot; Sep 5, 2022</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/nintendo-switch-malware-idea-c3d7a73d3c7a" target="_blank" rel="noopener">Nintendo Switch Malware Idea</a>
-          </h3>
-          <p class="card__excerpt">A security professional stops mid-career to ask: how would malware actually work on a Nintendo Switch? Covers the Horizon OS microkernel, Tegra chipset vulnerabilities, and the attack surface hiding in the console&rsquo;s social features &mdash; with an honest footnote about where the author&rsquo;s knowledge runs out.</p>
-          <a href="https://medium.com/@mscottharper/nintendo-switch-malware-idea-c3d7a73d3c7a" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-
-        <article class="card">
-          <p class="card__meta">Medium &middot; Aug 12, 2021</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/all-your-cheats-are-belong-to-us-69acd5751ba3" target="_blank" rel="noopener">All Your Cheats Are Belong to Us</a>
-          </h3>
-          <p class="card__excerpt">Cheating has been part of video games since someone slowed the opponent&rsquo;s paddle in Pong. A breakdown of how anti-cheat technology actually works &mdash; client-side agents, server-side rule engines, and network traffic analysis &mdash; and why the arms race between cheaters and developers never really ends.</p>
-          <a href="https://medium.com/@mscottharper/all-your-cheats-are-belong-to-us-69acd5751ba3" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-
-        <article class="card">
-          <p class="card__meta">Medium &middot; Aug 8, 2021</p>
-          <h3 class="card__title">
-            <a href="https://medium.com/@mscottharper/lets-talk-bots-4885d801c21b" target="_blank" rel="noopener">Let&rsquo;s Talk Bots: What to Do When You Don&rsquo;t Know What You&rsquo;re Doing</a>
-          </h3>
-          <p class="card__excerpt">Roughly 20% of all internet traffic comes from bad bots &mdash; software doing at machine speed what no human could. From aimbots and ticket scalpers to spam trojans and DDoS floods, a plain-language guide to how bots cause damage and what you can actually do about it.</p>
-          <a href="https://medium.com/@mscottharper/lets-talk-bots-4885d801c21b" class="card__read-link" target="_blank" rel="noopener">Read on Medium &#8599;</a>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== PROJECTS ===== -->
-  <section id="projects" class="section">
-    <div class="container">
-      <h2>Projects</h2>
-      <p class="section__intro">A collection of things I'm building and exploring.</p>
-
-      <div class="card-grid">
-
-        <article class="card card--wip">
-          <span class="card__badge">In Progress</span>
-          <h3 class="card__title card__title--plain">BRANN Project</h3>
-          <p class="card__excerpt">Details coming soon.</p>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== CONTACT ===== -->
-  <section id="contact" class="section section--alt section--contact">
-    <div class="container container--narrow">
-      <h2>Get In Touch</h2>
-      <p class="section__intro">I'm open to opportunities, collaborations, and conversations. Reach out anytime.</p>
-      <div class="contact__ctas">
-        <a href="mailto:merrick1507@gmail.com" class="btn btn--primary btn--large">Send an Email</a>
-        <a href="https://medium.com/@mscottharper" class="contact__medium-link" target="_blank" rel="noopener">Find me on Medium as <span class="handle">Calamedes</span> &rarr;</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== FOOTER ===== -->
-  <footer class="footer">
-    <div class="container footer__inner">
-      <p class="footer__copy">&copy; 2026 Scott Harper &middot; Calamedes</p>
-      <div class="footer__social">
-        <a href="https://www.linkedin.com/in/scott-harper-0/" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://github.com/Calamedes" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://medium.com/@mscottharper" target="_blank" rel="noopener">Medium</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
 </body>
 </html>
